@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KonterOnline • Stok Paket Ready</title>
+<style>
+:root{--bg:#f3f1fb;--card:#fff;--ink:#17142b;--mute:#5f5b7a;--line:#ddd8f3;--pu:#6d28d9;--pubg:#f4f0ff;--pubd:#d9ccfb;--bl:#1d4ed8;--blbg:#eef5ff;--blbd:#bcd6fb;--pill:#eef0f6;--ok:#0f8a4b;--okbg:#d9f7e5;--acc:#6d28d9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f24;--card:#1b1733;--ink:#eeeaff;--mute:#a29ec2;--line:#2f2a55;--pu:#b794ff;--pubg:#241d47;--pubd:#4a3b8c;--bl:#7fb0ff;--blbg:#15264a;--blbd:#2d4e8f;--pill:#272248;--ok:#4cd08a;--okbg:#12382a;--acc:#9b6bff}}
+:root[data-theme="dark"]{--bg:#120f24;--card:#1b1733;--ink:#eeeaff;--mute:#a29ec2;--line:#2f2a55;--pu:#b794ff;--pubg:#241d47;--pubd:#4a3b8c;--bl:#7fb0ff;--blbg:#15264a;--blbd:#2d4e8f;--pill:#272248;--ok:#4cd08a;--okbg:#12382a;--acc:#9b6bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px 130px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+h1{font-size:19px;margin:0;line-height:1.2}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;font-size:12px;margin-bottom:3px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}
+.meta{color:var(--mute);font-size:12px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.stat b{display:block;font-size:21px}
+.stat span{color:var(--mute);font-size:12px}
+.search{position:relative;margin-bottom:8px}
+.search input{width:100%;padding:10px 36px 10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.search button{position:absolute;right:4px;top:3px;border:0;background:none;color:var(--mute);font-size:20px;padding:4px 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--card);border:1.5px solid var(--pubd);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.card.xla{border-color:var(--blbd)}
+.card.sel{box-shadow:0 0 0 2px var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.code{background:var(--pubg);color:var(--pu);font-weight:800;border-radius:8px;padding:3px 9px;font-size:13px}
+.xla .code{background:var(--blbg);color:var(--bl)}
+.srv{background:var(--pill);color:var(--mute);font-weight:800;font-size:11px;border-radius:6px;padding:2px 7px}
+.nm{font-weight:800;font-size:15px}
+.price{background:var(--pubg);border:1px solid var(--pubd);color:var(--pu);font-weight:800;font-size:17px;border-radius:9px;padding:7px 10px}
+.xla .price{background:var(--blbg);border-color:var(--blbd);color:var(--bl)}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pills span{background:var(--pill);border-radius:6px;padding:3px 6px;font-size:11px;color:var(--mute);text-align:center;white-space:nowrap}
+.pills b{color:var(--ink)}
+.ft{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:7px}
+.ft .k{color:var(--mute);font-weight:600}
+.slot{background:var(--okbg);color:var(--ok);font-weight:800;border-radius:8px;padding:3px 10px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;line-height:1}
+.qty .add{width:auto;padding:0 12px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;font-size:13px}
+.qty span{min-width:16px;text-align:center;font-weight:800}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:30px 10px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:none}
+.bar.on{display:block}
+.bar .in{max-width:760px;margin:0 auto}
+.bar pre{margin:0 0 8px;max-height:100px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.bar .row{display:flex;gap:8px;align-items:center}
+.bar .tot{flex:1;font-weight:800}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="live"><i></i>LIVE STOK MULTI-SERVER</div>
+      <h1>KonterOnline • Paket Akrab XL & Axis</h1>
+      <div class="meta" id="upd">Memuat data stok...</div>
+    </div>
+    <button class="btn" id="refresh">↻ Refresh</button>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="sReady">-</b><span>Paket ready</span></div>
+    <div class="stat"><b id="sSlot">-</b><span>Total slot</span></div>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cari paket, misal: LK9 atau 17 GB" aria-label="Cari paket">
+    <button id="clr" aria-label="Hapus pencarian">×</button>
+  </div>
+  <div class="chips" id="cats"></div>
+  <div class="grid" id="list"></div>
+</div>
+
+<div class="bar" id="bar"><div class="in">
+  <pre id="fmt"></pre>
+  <div class="row">
+    <div class="tot" id="tot"></div>
+    <button class="btn" id="copy">📋 Salin format</button>
+    <a id="wa" class="btn pri" target="_blank" rel="noopener" style="text-decoration:none">💬 Kirim ke WA</a>
+  </div>
+</div></div>
+<div class="toast" id="toast">Format disalin!</div>
+
+<script>
+/* ===== EDIT DI SINI ===== */
+const WA_NUMBER = "6281234567890"; // nomor WA admin, awali 62
+/* ======================== */
+let DATA = [];
+const CATS = [["all","Semua"],["xlgw","XLGW"],["xla","XLA"]];
+const $=s=>document.querySelector(s);
+const rp=n=>n?"Rp "+n.toLocaleString("id-ID"):"Hubungi admin";
+let cat="all",term="",cart={};
+
+function render(){
+  const cc=$("#cats");cc.innerHTML="";
+  CATS.forEach(([v,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;
+    b.setAttribute("aria-pressed",v===cat);b.onclick=()=>{cat=v;render()};cc.appendChild(b)});
+  $("#sReady").textContent=DATA.length;
+  $("#sSlot").textContent=DATA.reduce((a,d)=>a+d.slot,0);
+  const rows=DATA.filter(d=>(cat==="all"||d.srv===cat)&&(d.kode+" "+d.nama).toLowerCase().includes(term));
+  const g=$("#list");g.innerHTML="";
+  if(!rows.length)g.innerHTML='<div class="empty">Paket tidak ditemukan. Ubah kata kunci atau filter.</div>';
+  rows.forEach(d=>{
+    const q=cart[d.kode]||0,el=document.createElement("div");
+    el.className="card "+d.srv+(q?" sel":"");
+    el.innerHTML=`<div class="top"><span class="code">${d.kode}</span>${d.srv==="xlgw"?'<span class="srv">XLGW</span>':""}</div>
+    <div class="nm">${d.nama}</div><div class="price">${rp(d.harga)}</div>
+    ${d.a.length?`<div class="pills">${d.a.map((v,i)=>`<span>A${i+1}: <b>${v}</b></span>`).join("")}</div>`:""}
+    <div class="ft"><span class="k">Stok</span><span class="slot">${d.slot} Slot</span></div>
+    <div class="qty">${q?`<button aria-label="Kurangi">−</button><span>${q}</span><button aria-label="Tambah">+</button>`:`<button class="add">+ Order</button>`}</div>`;
+    const bs=el.querySelectorAll(".qty button");
+    if(q){bs[0].onclick=()=>chg(d,-1);bs[1].onclick=()=>chg(d,1)}else bs[0].onclick=()=>chg(d,1);
+    g.appendChild(el);
+  });
+  bar();
+}
+function chg(d,n){const v=Math.max(0,Math.min(d.slot,(cart[d.kode]||0)+n));
+  if(v)cart[d.kode]=v;else delete cart[d.kode];render()}
+function format(){
+  let total=0;const ids=Object.keys(cart);
+  const lines=ids.map((k,i)=>{const d=DATA.find(x=>x.kode===k),q=cart[k],s=(d.harga||0)*q;total+=s;
+    return `${i+1}. ${d.kode} (${d.nama}) x${q} = ${rp(s)}`});
+  return {text:"Halo admin KonterOnline, saya mau order:\n"+lines.join("\n")+"\nTotal: "+rp(total),total,count:ids.length};
+}
+function bar(){
+  const f=format(),b=$("#bar");b.classList.toggle("on",f.count>0);
+  if(!f.count)return;
+  $("#fmt").textContent=f.text;$("#tot").textContent="Total "+rp(f.total);
+  $("#wa").href="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(f.text);
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1500)}
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(format().text);toast("Format disalin!")}
+  catch(e){const r=document.createRange();r.selectNodeContents($("#fmt"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Teks terpilih, salin manual")}};
+$("#q").oninput=e=>{term=e.target.value.trim().toLowerCase();render()};
+$("#clr").onclick=()=>{$("#q").value="";term="";render()};
+async function load(manual){
+  try{
+    const r=await fetch("/api/stok");if(!r.ok)throw 0;
+    const j=await r.json();DATA=j.data;
+    $("#upd").textContent="Diperbarui "+new Date(j.updated).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+    Object.keys(cart).forEach(k=>{const d=DATA.find(x=>x.kode===k);if(!d)delete cart[k];else cart[k]=Math.min(cart[k],d.slot)});
+    if(manual)toast("Stok diperbarui");
+  }catch(e){$("#upd").textContent="Gagal memuat stok, coba Refresh"}
+  render();
+}
+$("#refresh").onclick=()=>load(true);
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
