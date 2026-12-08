@@ -8,7 +8,7 @@ const PRODUK = {
   XLA20: { nama: "SuperMini V2", harga: 51000, a: ["19-21 GB", "21-23 GB", "26-28 GB", "36-38 GB"] },
   XLA26: { nama: "ExtraMini", harga: 54000, a: ["25-27 GB", "27-29 GB", "32-34 GB", "42-44 GB"] },
   XLA32: { nama: "Mini", harga: 58000, a: ["31-32 GB", "33-34 GB", "38-39 GB", "48-49 GB"] },
-  XLA39: { nama: "Big", harga: 63000, a: ["38-40 GB", "40-42 GB", "45-47 GB", "55-57 GB"] },
+  XLA39: { nama: "Big New", harga: 63000, a: ["38-40 GB", "40-42 GB", "45-47 GB", "55-57 GB"] },
   XLA48: { nama: "Big V2", harga: 68000, a: ["48 GB", "50 GB", "55 GB", "65 GB"] },
   XLA55: { nama: "Mini Plus", harga: 73000, a: ["55 GB", "57 GB", "62 GB", "72 GB"] },
   XLA64: { nama: "Max", harga: 80000, a: ["63-65 GB", "65-67 GB", "70-72 GB", "80-82 GB"] },
@@ -36,6 +36,19 @@ async function manual() {
   } catch (e) { return []; }
 }
 
+// Harga Stok Web: diatur admin (tabel "harga_web"). Tidak ada/gagal = pakai harga bawaan di atas.
+async function hargaWeb() {
+  const u = process.env.SUPABASE_URL, k = process.env.SUPABASE_ANON_KEY;
+  if (!u || !k) return {};
+  try {
+    const r = await fetch(u.replace(/\/$/, '') + '/rest/v1/harga_web?select=kode,harga', { headers: k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: 'Bearer ' + k } });
+    if (!r.ok) return {};
+    const a = await r.json(), o = {};
+    (Array.isArray(a) ? a : []).forEach(x => { if (x.harga != null) o[x.kode] = Math.max(0, parseInt(x.harga, 10) || 0); });
+    return o;
+  } catch (e) { return {}; }
+}
+
 async function supplier() {
   try {
     const r = await fetch(KHFY + '/api_v3/cek_stock_akrab');
@@ -46,14 +59,14 @@ async function supplier() {
 
 module.exports = async (req, res) => {
   try {
-    const [sup, man] = await Promise.all([supplier(), manual()]);
+    const [sup, man, hw] = await Promise.all([supplier(), manual(), hargaWeb()]);
     if (!sup && !man.length) throw new Error('gagal');
     // Stok Web: dari supplier (KHFY), tidak diubah
     const data = (sup || [])
       .map(x => ({
         kode: x.type,
         nama: PRODUK[x.type] ? PRODUK[x.type].nama : String(x.nama).trim(),
-        harga: PRODUK[x.type] ? PRODUK[x.type].harga : null,
+        harga: hw[x.type] != null ? hw[x.type] : (PRODUK[x.type] ? PRODUK[x.type].harga : null),
         a: PRODUK[x.type] ? PRODUK[x.type].a : [],
         srv: 'xla',
         slot: x.sisa_slot || 0,
