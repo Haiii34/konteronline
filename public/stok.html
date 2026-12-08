@@ -143,7 +143,7 @@ mark{background:#fff2a8;color:inherit;border-radius:3px}
   </section>
   <div class="stats">
     <div class="stat"><b id="sReady">-</b><span>Paket ready</span></div>
-    <div class="stat"><b id="sSlot">-</b><span>Total slot</span></div>
+    <div class="stat"><b id="sSlot">-</b><span>Total slot web</span></div>
   </div>
   <div class="search">
     <input id="q" type="search" placeholder="Cari paket" aria-label="Cari paket">
@@ -190,14 +190,18 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const CHEVR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHEV = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+// Stok Web = otomatis dari supplier (angka). Stok Manual = diisi admin, hanya Ready/kosong (jumlah tidak diketahui, batas pesan 20).
+const cap = d => d.manual ? Math.max(d.slot, 20) : d.slot;
+const rdy = d => cap(d) > 0;
+const stokTxt = d => !rdy(d) ? "Stok habis" : [d.slot > 0 ? "Stok Web: " + d.slot + " slot" : "", d.manual ? "Stok Manual: Ready" : ""].filter(Boolean);
 const cards = new Map();
 let sig = "";
 function makeCard(d){
-  const ok = d.slot > 0, el = document.createElement("div");
+  const ok = rdy(d), el = document.createElement("div");
   el.className = "card " + (ok ? "ready" : "habis") + (ok && POPULER.includes(d.kode) ? " pop" : "");
   el.innerHTML = `<span class="tab">${esc(d.nama)}</span><span class="radio" aria-hidden="true"></span><span class="rib">Paling Dicari!</span>
     <div class="main"><span class="mk"></span><div><div class="kd">${esc(d.kode)}</div><div class="nm">${esc(d.nama)}</div></div></div>
-    <div class="slot${ok ? "" : " no"}"><i></i>${ok ? d.slot + " Slot tersedia" : "Stok habis"}</div>
+    ${ok ? stokTxt(d).map(t => `<div class="slot"><i></i>${t}</div>`).join("") : '<div class="slot no"><i></i>Stok habis</div>'}
     <div class="pf"><span class="pr">${rp(d.harga)}</span>${d.a.length ? `<button class="chev" aria-label="Detail kuota ${esc(d.nama)}">Detail ${CHEVR}</button>` : ""}</div>
     <div class="qty"><button class="add">Pesan</button><div class="qc"><button class="mn" aria-label="Kurangi">−</button><span class="qn"></span><button class="pl" aria-label="Tambah">+</button></div></div>`;
   const cv = el.querySelector(".chev");
@@ -208,8 +212,8 @@ function makeCard(d){
   return el;
 }
 function openSheet(d){
-  const ok = d.slot > 0;
-  $("#shBody").innerHTML = `<h2 id="shT">${esc(d.nama)}</h2><div class="sub">${esc(d.kode)} · ${ok ? d.slot + " slot tersedia" : "Stok habis"}</div>
+  const ok = rdy(d);
+  $("#shBody").innerHTML = `<h2 id="shT">${esc(d.nama)}</h2><div class="sub">${esc(d.kode)} · ${ok ? stokTxt(d).join(" · ") : "Stok habis"}</div>
     <div class="sp">${rp(d.harga)}</div>
     <div class="areas">${d.a.map((v, i) => `<div><small>AREA ${i + 1}</small><b>${esc(v)}</b></div>`).join("")}</div>
     ${ok ? '<button class="add" id="shAdd">Pesan paket ini</button>' : ""}`;
@@ -322,7 +326,7 @@ function updateCard(d){
   el.querySelector(".qn").textContent = q + " paket";
 }
 function render(){
-  $("#sReady").textContent = DATA.filter(d => d.slot > 0).length;
+  $("#sReady").textContent = DATA.filter(rdy).length;
   $("#sSlot").textContent = DATA.reduce((a, d) => a + d.slot, 0);
   const g = $("#list"), s = JSON.stringify(DATA);
   if(s !== sig){ // kartu hanya dibuat ulang kalau data stok berubah
@@ -337,7 +341,7 @@ function render(){
   });
   $("#empty").hidden = shown > 0 || !DATA.length;
 }
-function add(d){ if(count(d.kode) >= d.slot){ toast("Slot " + d.nama + " hanya " + d.slot); return; } lines.push({id: ++uid, kode: d.kode, no: ""}); open = true; refresh(); }
+function add(d){ if(count(d.kode) >= cap(d)){ toast("Maksimal " + cap(d) + " paket " + d.nama); return; } lines.push({id: ++uid, kode: d.kode, no: ""}); open = true; refresh(); }
 function del(k){ const i = lines.map(l => l.kode).lastIndexOf(k); if(i > -1) lines.splice(i, 1); refresh(); }
 function refresh(){ render(); buildBar(); }
 
@@ -401,7 +405,7 @@ async function load(manual){
     const j = await r.json(); DATA = j.data;
     $("#upd").textContent = "Diperbarui " + new Date(j.updated).toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit"});
     const seen = {};
-    lines = lines.filter(l => { const d = info(l.kode); if(!d || d.slot <= 0) return false; seen[l.kode] = (seen[l.kode] || 0) + 1; return seen[l.kode] <= d.slot; });
+    lines = lines.filter(l => { const d = info(l.kode); if(!d || !rdy(d)) return false; seen[l.kode] = (seen[l.kode] || 0) + 1; return seen[l.kode] <= cap(d); });
     if(manual) toast("Stok diperbarui");
   }catch(e){ $("#upd").textContent = "Gagal memuat stok, coba Refresh"; }
   refresh();
