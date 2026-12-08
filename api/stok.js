@@ -17,17 +17,22 @@ const PRODUK = {
   XLA89: { nama: "Mega Big", harga: 94000, a: ["88-90 GB", "90-92 GB", "95-97 GB", "105-107 GB"] },
 };
 
-// Stok manual = penanda Ready yang diisi admin (tabel Supabase "stok_manual", hanya-baca lewat RLS). Gagal/tidak diatur = diabaikan.
+// Produk Stok Manual: diisi admin (tabel Supabase "produk_manual", hanya-baca lewat RLS). Gagal/tidak diatur = daftar kosong.
 async function manual() {
   const u = process.env.SUPABASE_URL, k = process.env.SUPABASE_ANON_KEY;
-  if (!u || !k) return {};
+  if (!u || !k) return [];
   try {
-    const r = await fetch(u.replace(/\/$/, '') + '/rest/v1/stok_manual?select=kode,ready', { headers: k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: 'Bearer ' + k } });
-    if (!r.ok) return {};
-    const m = {};
-    (await r.json()).forEach(x => { if (x.ready === true) m[x.kode] = true; });
-    return m;
-  } catch (e) { return {}; }
+    const r = await fetch(u.replace(/\/$/, '') + '/rest/v1/produk_manual?select=id,nama,harga,ket,ready,urutan&order=urutan.asc,nama.asc', { headers: k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: 'Bearer ' + k } });
+    if (!r.ok) return [];
+    const a = await r.json();
+    return Array.isArray(a) ? a.map(x => ({
+      kode: 'M' + String(x.id).replace(/-/g, '').slice(0, 8),
+      nama: String(x.nama || '').slice(0, 60),
+      harga: x.harga == null ? null : Math.max(0, parseInt(x.harga, 10) || 0),
+      ket: x.ket ? String(x.ket).slice(0, 200) : '',
+      ready: x.ready === true,
+    })).filter(x => x.nama) : [];
+  } catch (e) { return []; }
 }
 
 async function supplier() {
@@ -41,23 +46,22 @@ async function supplier() {
 module.exports = async (req, res) => {
   try {
     const [sup, man] = await Promise.all([supplier(), manual()]);
-    if (!sup && !Object.keys(man).length) throw new Error('gagal');
-    const by = {};
-    (sup || []).forEach(x => { by[x.type] = { nama: x.nama, slot: x.sisa_slot || 0 }; });
-    Object.keys(man).forEach(k => { if (!by[k] && PRODUK[k]) by[k] = { nama: PRODUK[k].nama, slot: 0 }; });
-    const data = Object.keys(by)
-      .map(kode => ({
-        kode,
-        nama: PRODUK[kode] ? PRODUK[kode].nama : String(by[kode].nama).trim(),
-        harga: PRODUK[kode] ? PRODUK[kode].harga : null,
-        a: PRODUK[kode] ? PRODUK[kode].a : [],
+    if (!sup && !man.length) throw new Error('gagal');
+    // Stok Web: dari supplier (KHFY), tidak diubah
+    const data = (sup || [])
+      .map(x => ({
+        kode: x.type,
+        nama: PRODUK[x.type] ? PRODUK[x.type].nama : String(x.nama).trim(),
+        harga: PRODUK[x.type] ? PRODUK[x.type].harga : null,
+        a: PRODUK[x.type] ? PRODUK[x.type].a : [],
         srv: 'xla',
-        slot: by[kode].slot,      // Stok Web (supplier)
-        manual: !!man[kode],      // Stok Manual: Ready / tidak
+        slot: x.sisa_slot || 0,
       }))
-      .sort((p, q) => (((q.slot > 0 || q.manual) ? 1 : 0) - ((p.slot > 0 || p.manual) ? 1 : 0)) || ((p.harga == null ? 1e9 : p.harga) - (q.harga == null ? 1e9 : q.harga))); // ready dulu, lalu termurah
+      .sort((p, q) => ((q.slot > 0) - (p.slot > 0)) || ((p.harga == null ? 1e9 : p.harga) - (q.harga == null ? 1e9 : q.harga))); // ready dulu, lalu termurah
+    // Stok Manual: terpisah, urutan sesuai admin, yang ready di atas
+    const manualList = man.map((x, i) => ({ x, i })).sort((p, q) => (q.x.ready - p.x.ready) || (p.i - q.i)).map(o => o.x);
     res.setHeader('Cache-Control', 's-maxage=15, stale-while-revalidate');
-    res.status(200).json({ updated: new Date().toISOString(), data });
+    res.status(200).json({ updated: new Date().toISOString(), data, manual: manualList });
   } catch (e) {
     res.status(502).json({ error: 'Gagal mengambil stok' });
   }
