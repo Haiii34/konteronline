@@ -106,6 +106,26 @@ body.hasbar .wrap{padding-bottom:350px}
 .tt b{font-size:20px;color:var(--blue);line-height:1.2}
 .wa{background:var(--blue);color:#fff;font-weight:600;border-radius:999px;padding:13px 30px;text-decoration:none;white-space:nowrap;transition:background .2s}
 .wa.disabled{background:#e3e6ec;color:#fff}
+.abtn{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:11px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:600;text-align:left}
+.abtn small{flex:1;color:var(--mute);font-weight:500;font-size:12px}
+.sq{width:100%;margin:10px 0 6px;padding:11px 16px;border:2px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff}
+.z0{background:#eef0f6;color:#8d96ad}.z1{background:#d7f8ee;color:#067a5c}.z2{background:#e0e9ff;color:#0a35c2}.z3{background:#fff0d6;color:#a35a00}.z4{background:#f1e4ff;color:#7a1fa2}
+.ap{position:fixed;left:50%;transform:translateX(-50%);top:0;width:100%;max-width:760px;height:100dvh;z-index:11;background:#fff;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+.ap[hidden]{display:none}
+.aph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.aph h2{margin:0;font-size:17px;color:var(--navy)}
+.apx{width:34px;height:34px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font-size:20px;line-height:1}
+.apl{flex:1;min-height:0;overflow:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.ah{display:grid;grid-template-columns:28% 1fr 76px;position:sticky;top:0;z-index:1;background:var(--blue);color:#fff;font-weight:700;font-size:12px;border-radius:6px;border-left:4px solid transparent}
+.ah span{padding:9px 10px}
+.pb{display:grid;grid-template-columns:28% 1fr;margin:8px 0;border-left:4px solid var(--pc);background:var(--pg);border-radius:6px;overflow:hidden}
+.pn{padding:10px;font-weight:700;font-size:13px;color:var(--pc)}
+.pa{display:grid;grid-template-columns:1fr 76px;align-items:start;border-bottom:1px solid rgba(0,0,0,.07);font-size:13px}
+.pa:last-child{border-bottom:0}
+.pa>span:first-child{padding:10px;line-height:1.55;color:var(--ink)}
+.pa .zb{margin:10px 8px 0 0}
+.zb{justify-self:start;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+mark{background:#fff2a8;color:inherit;border-radius:3px}
 .toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:12}
 .toast.on{opacity:1}
 </style>
@@ -129,6 +149,7 @@ body.hasbar .wrap{padding-bottom:350px}
     <input id="q" type="search" placeholder="Cari paket" aria-label="Cari paket">
     <button id="clr" aria-label="Hapus pencarian">×</button>
   </div>
+  <button class="abtn" id="abtn" type="button"><span aria-hidden="true">📍</span>Cek Area <small>Cari provinsi atau kota</small><span aria-hidden="true">›</span></button>
   <div class="grid" id="list"></div>
   <div class="empty" id="empty" hidden>Paket tidak ditemukan.</div>
 </div>
@@ -145,6 +166,12 @@ body.hasbar .wrap{padding-bottom:350px}
 </div></div>
 <div class="ov" id="ov"></div>
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><button class="sx" id="sx" aria-label="Tutup">×</button><div id="shBody"></div></div>
+<div class="ap" id="apn" role="dialog" aria-modal="true" aria-labelledby="apT" hidden>
+  <div class="aph"><h2 id="apT">Cek Area Paket XL Akrab</h2><button class="apx" id="apx" type="button" aria-label="Tutup">×</button></div>
+  <input id="aq" class="sq" type="search" placeholder="Tuliskan nama provinsi atau kab/kota" aria-label="Cari area" autocomplete="off">
+  <div class="sub" id="ac"></div>
+  <div class="apl" id="apl"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -189,6 +216,99 @@ function openSheet(d){
   const sa = $("#shAdd"); if(sa) sa.onclick = () => { add(d); closeSheet(); };
   $("#ov").classList.add("on"); $("#sh").classList.add("on");
 }
+const AREA = `Banten|2|T:Tangerang Selatan,T:Tangerang,K:Tangerang,K:Pandeglang,K:Lebak,K:Serang,T:Serang,T:Cilegon
+DI Yogyakarta|1|K:Kulon Progo,T:Yogyakarta,K:Sleman,K:Bantul,K:Gunungkidul
+DKI Jakarta|2|T:Jakarta Pusat,T:Jakarta Selatan,T:Jakarta Barat,T:Jakarta Timur,T:Jakarta Utara
+DKI Jakarta|3|K:Kepulauan Seribu
+Jawa Barat|1|K:Bandung,K:Kuningan,K:Purwakarta,T:Bandung
+Jawa Barat|2|K:Bandung Barat,T:Cimahi,K:Cirebon,T:Cirebon,K:Indramayu,K:Subang,K:Cianjur,K:Pangandaran,K:Karawang,T:Sukabumi,K:Sukabumi
+Jawa Barat|3|K:Bogor,T:Bogor,T:Depok,T:Bekasi,T:Banjar,K:Ciamis,T:Tasikmalaya,K:Majalengka,K:Sumedang,K:Bekasi,K:Tasikmalaya,K:Garut
+Jawa Tengah|2|K:Tegal,T:Surakarta,T:Tegal,K:Brebes,K:Kebumen,K:Pemalang,T:Semarang
+Jawa Tengah|3|K:Boyolali,T:Salatiga,K:Semarang,K:Cilacap,K:Grobogan,K:Kendal,K:Rembang
+Jawa Tengah|4|T:Pekalongan,K:Pekalongan,K:Batang,K:Purbalingga,K:Kudus,K:Sukoharjo,K:Klaten,T:Magelang,K:Banyumas,K:Magelang,K:Temanggung,K:Sragen,K:Banjarnegara,K:Karanganyar,K:Wonosobo,K:Jepara,K:Demak,K:Purworejo,K:Blora,K:Wonogiri,K:Pati
+Jawa Timur|2|T:Probolinggo,K:Bangkalan,K:Sidoarjo,K:Banyuwangi,T:Surabaya,K:Sampang,K:Pamekasan,K:Sumenep,K:Pacitan
+Jawa Timur|3|K:Lumajang,K:Probolinggo
+Jawa Timur|4|K:Jombang,T:Blitar,K:Blitar,T:Kediri,K:Lamongan,K:Kediri,K:Ngawi,K:Mojokerto,T:Mojokerto,K:Magetan,K:Gresik,K:Tulungagung,K:Nganjuk,K:Pasuruan,T:Pasuruan,K:Bojonegoro,K:Madiun,K:Bondowoso,K:Tuban,T:Madiun,K:Situbondo,K:Jember,T:Malang,K:Malang,K:Ponorogo,T:Batu,K:Trenggalek
+Bengkulu|3|K:Seluma
+Bengkulu|4|K:Bengkulu Selatan,K:Kaur,K:Lebong,K:Rejang Lebong,K:Bengkulu Tengah,T:Bengkulu,K:Bengkulu Utara,K:Kepahiang,K:Muko Muko
+Jambi|3|K:Batanghari,T:Jambi,K:Tanjung Jabung Barat,K:Muaro Jambi,K:Sarolangun
+Jambi|4|K:Tanjung Jabung Timur,K:Kerinci,K:Bungo,K:Tebo,K:Merangin,T:Sungai Penuh
+Kepulauan Bangka Belitung|2|K:Bangka Selatan,T:Pangkal Pinang,K:Belitung,K:Belitung Timur
+Kepulauan Bangka Belitung|3|K:Bangka,K:Bangka Tengah,K:Bangka Barat
+Kepulauan Riau|2|T:Batam
+Kepulauan Riau|3|K:Karimun,K:Bintan,T:Tanjung Pinang
+Kepulauan Riau|4|K:Lingga,K:Kepulauan Anambas,K:Natuna
+Lampung|3|K:Lampung Tengah,K:Pringsewu,T:Metro,K:Pesawaran,K:Lampung Selatan,T:Bandar Lampung
+Lampung|4|K:Lampung Barat,K:Lampung Timur,K:Tulang Bawang Barat,K:Way Kanan,K:Tulang Bawang,K:Tanggamus,K:Pesisir Barat,K:Lampung Utara,K:Mesuji
+Nanggroe Aceh Darussalam|2|K:Aceh Barat Daya,K:Aceh Besar,T:Sabang,K:Gayo Lues
+Nanggroe Aceh Darussalam|3|K:Aceh Jaya,K:Aceh Selatan,K:Aceh Tenggara,K:Nagan Raya,T:Banda Aceh
+Nanggroe Aceh Darussalam|4|K:Aceh Barat,K:Aceh Singkil,K:Aceh Tamiang,K:Aceh Tengah,T:Subulussalam,K:Bener Meriah,K:Aceh Utara,T:Lhokseumawe,K:Pidie,K:Aceh Timur,K:Simeulue,T:Langsa,K:Bireuen,K:Pidie Jaya
+Riau|2|T:Pekanbaru
+Riau|3|K:Kuantan Singingi,K:Pelalawan,K:Kampar,K:Siak,T:Dumai,K:Rokan Hilir,K:Indragiri Hulu,K:Kepulauan Meranti,K:Bengkalis
+Riau|4|K:Rokan Hulu,K:Indragiri Hilir
+Sumatera Barat|2|K:Kepulauan Mentawai
+Sumatera Barat|3|T:Payakumbuh,T:Padang Panjang,K:Sijunjung,K:Padang Pariaman,T:Padang,K:Solok Selatan
+Sumatera Barat|4|K:Pasaman Barat,K:Pasaman,K:Lima Puluh Kota,K:Tanah Datar,K:Dharmasraya,T:Solok,K:Agam,K:Solok,T:Bukittinggi,T:Pariaman,T:Sawahlunto,K:Pesisir Selatan
+Sumatera Selatan|3|K:Ogan Komering Ilir,K:Penukal Abab Lematang Ilir,K:Banyuasin,T:Palembang,K:Ogan Ilir
+Sumatera Selatan|4|K:Ogan Komering Ulu Timur,K:Ogan Komering Ulu Selatan,K:Ogan Komering Ulu,K:Musi Rawas,K:Musi Rawas Utara,K:Empat Lawang,T:Pagar Alam,T:Lubuk Linggau,K:Musi Banyuasin,K:Muara Enim,K:Lahat,T:Prabumulih
+Sumatera Utara|2|K:Karo,T:Medan,K:Dairi
+Sumatera Utara|3|T:Binjai,T:Tebing Tinggi,K:Serdang Bedagai,K:Langkat,K:Deli Serdang,K:Batu Bara,T:Tanjung Balai,K:Asahan,T:Gunungsitoli,K:Nias Barat,K:Nias Selatan,K:Nias Utara
+Sumatera Utara|4|K:Pakpak Bharat,K:Mandailing Natal,K:Padang Lawas,K:Labuhanbatu Utara,T:Padangsidimpuan,K:Tapanuli Selatan,K:Labuhanbatu Selatan,K:Labuhanbatu,K:Tapanuli Utara,K:Padang Lawas Utara,K:Humbang Hasundutan,K:Simalungun,K:Toba Samosir,T:Pematangsiantar,K:Tapanuli Tengah,K:Samosir,T:Sibolga,K:Nias
+Kalimantan Barat|4|K:Sekadau,K:Kapuas Hulu,K:Sintang,K:Bengkayang,K:Melawi,K:Sambas,K:Sanggau,K:Kubu Raya,T:Pontianak,K:Kayong Utara,K:Landak,K:Mempawah,T:Singkawang,K:Ketapang
+Kalimantan Selatan|2|K:Hulu Sungai Tengah,K:Tapin,K:Hulu Sungai Utara,K:Tabalong,T:Banjarmasin,K:Banjar,K:Tanah Bumbu,T:Banjarbaru,K:Hulu Sungai Selatan
+Kalimantan Selatan|3|K:Balangan,K:Barito Kuala,K:Tanah Laut,K:Kotabaru
+Kalimantan Tengah|3|K:Kapuas,K:Pulang Pisau,T:Palangkaraya
+Kalimantan Tengah|4|K:Seruyan,K:Kotawaringin Barat,K:Katingan,K:Kotawaringin Timur,K:Sukamara,K:Lamandau,K:Murung Raya,K:Barito Timur,K:Barito Utara,K:Barito Selatan,K:Gunung Mas
+Kalimantan Timur|4|K:Penajam Paser Utara,T:Balikpapan,K:Paser,K:Kutai Kartanegara,T:Samarinda,T:Bontang,K:Berau,K:Kutai Timur,K:Kutai Barat,K:Mahakam Ulu
+Kalimantan Utara|4|K:Tana Tidung,K:Malinau,K:Bulungan,T:Tarakan,K:Nunukan
+Gorontalo|4|K:Pahuwato,K:Boalemo,K:Gorontalo,T:Gorontalo,K:Gorontalo Utara,K:Bone Bolango
+Sulawesi Barat|2|K:Mamuju Tengah
+Sulawesi Barat|3|K:Majene,K:Polewali Mandar,K:Mamuju Utara
+Sulawesi Barat|4|K:Mamuju,K:Mamasa
+Sulawesi Selatan|2|K:Barru,T:Pare Pare,K:Pinrang
+Sulawesi Selatan|3|K:Sinjai,K:Enrekang,K:Sidenreng Rappang,K:Luwu Timur,K:Soppeng,K:Tana Toraja
+Sulawesi Selatan|4|K:Kepulauan Selayar,K:Takalar,K:Jeneponto,K:Bulukumba,K:Pangkajene Kepulauan,T:Makassar,K:Gowa,K:Maros,K:Bone,K:Wajo,K:Luwu,K:Luwu Utara,T:Palopo,K:Toraja Utara
+Sulawesi Tengah|3|K:Banggai Kepulauan,K:Banggai Laut,T:Palu,K:Toli Toli,K:Tojo Una Una,K:Morowali,K:Morowali Utara
+Sulawesi Tengah|4|K:Banggai,K:Parigi Moutong,K:Donggala,K:Sigi,K:Poso,K:Buol
+Sulawesi Tenggara|2|K:Konawe Kepulauan,K:Konawe Utara,K:Buton Utara,K:Wakatobi
+Sulawesi Tenggara|3|T:Bau Bau,K:Muna,K:Buton Selatan,K:Buton Tengah,K:Muna Barat
+Sulawesi Tenggara|4|K:Kolaka,K:Kolaka Utara,K:Konawe,K:Konawe Selatan,T:Kendari,K:Kolaka Timur,K:Buton,K:Bombana
+Sulawesi Utara|4|K:Bolaang Mongondow,K:Bolaang Mongondow Selatan,T:Kotamobagu,K:Minahasa Selatan,K:Bolaang Mongondow Timur,K:Minahasa Tenggara,K:Bolaang Mongondow Utara,T:Tomohon,K:Minahasa,T:Manado,K:Minahasa Utara,T:Bitung,K:Kepulauan Sangihe,K:Kepulauan Talaud,K:Siau Tagulandang Biaro
+Bali|1|K:Jembrana,K:Buleleng
+Bali|2|K:Badung,K:Karangasem,K:Tabanan,K:Bangli,K:Gianyar,K:Klungkung,T:Denpasar
+Nusa Tenggara Barat|2|K:Lombok Barat,K:Lombok Timur,T:Mataram,K:Lombok Tengah,K:Lombok Utara,K:Sumbawa Barat,K:Sumbawa,T:Bima,K:Dompu
+Nusa Tenggara Barat|4|K:Bima
+Nusa Tenggara Timur|4|K:Alor,T:Kupang,K:Kupang,K:Malaka,K:Manggarai Barat,K:Timor Tengah Selatan,K:Belu,K:Sikka,K:Timor Tengah Utara,K:Lembata,K:Manggarai Timur,K:Ende,K:Sumba Barat Daya,K:Rote Ndao,K:Nagekeo,K:Flores Timur,K:Ngada,K:Sumba Tengah,K:Manggarai,K:Sumba Barat,K:Sumba Timur,K:Sabu Raijua
+Maluku|1|K:Maluku Tenggara Barat,K:Kepulauan Aru,T:Tual,K:Seram Bagian Barat,K:Maluku Tengah,K:Seram Bagian Timur,T:Ambon,K:Maluku Tenggara,K:Maluku Barat Daya,K:Buru Selatan,K:Buru
+Maluku Utara|2|K:Halmahera Barat,K:Halmahera Utara,K:Kepulauan Sula,K:Halmahera Timur,K:Pulau Taliabu,K:Halmahera Selatan,T:Tidore Kepulauan,T:Ternate,K:Halmahera Tengah,K:Pulau Morotai
+Papua|1|K:Asmat,K:Jayapura,K:Mimika,K:Keerom,K:Biak Numfor,T:Jayapura,K:Kepulauan Yapen,K:Boven Digoel,K:Merauke,K:Deiyai,K:Dogiyai,K:Intan Jaya,K:Jayawijaya,K:Lanny Jaya,K:Mamberamo Raya,K:Mamberamo Tengah,K:Mappi,K:Nabire,K:Nduga,K:Paniai,K:Pegunungan Bintang,K:Puncak,K:Puncak Jaya,K:Sarmi,K:Supiori,K:Tolikara,K:Waropen,K:Yahukimo,K:Yalimo
+Papua Barat|1|K:Teluk Bintuni,K:Sorong Selatan,K:Sorong,K:Teluk Wondama,T:Sorong,K:Manokwari,K:Fak Fak,K:Kaimana,K:Manokwari Selatan,K:Maybrat,K:Pegunungan Arfak,K:Raja Ampat,K:Tambrauw`.split("\n").map(l => { const [p, a, c] = l.split("|"); return {p, a: +a, c: c.split(",").map(s => s.replace(/^K:/, "Kab. ").replace(/^T:/, "Kota "))}; });
+const hl = (s, t) => { const i = t ? s.toLowerCase().indexOf(t) : -1; return i < 0 ? esc(s) : esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + t.length)) + "</mark>" + esc(s.slice(i + t.length)); };
+const pcol = (i, l, sat) => "hsl(" + Math.round(i * 137.508) % 360 + " " + sat + "% " + l + "%)";
+function fitAP(){ const v = window.visualViewport, p = $("#apn"); if(v){ p.style.top = v.offsetTop + "px"; p.style.height = v.height + "px"; } }
+if(window.visualViewport){ visualViewport.addEventListener("resize", fitAP); visualViewport.addEventListener("scroll", fitAP); }
+function drawArea(){
+  const t = $("#aq").value.trim().toLowerCase(), P = {};
+  AREA.forEach(g => (P[g.p] = P[g.p] || []).push(g));
+  let n = 0;
+  const html = Object.keys(P).sort((a, b) => a.localeCompare(b, "id")).map((p, i) => {
+    const pm = p.toLowerCase().includes(t);
+    const rows = P[p].slice().sort((x, y) => x.a - y.a).map(g => {
+      const c = (pm ? g.c : g.c.filter(s => s.toLowerCase().includes(t))).slice().sort((x, y) => x.localeCompare(y, "id"));
+      if(!c.length) return "";
+      n += c.length;
+      return `<div class="pa"><span>${c.map(s => hl(s, t)).join(", ")}</span><span class="zb z${g.a}">Area ${g.a}</span></div>`;
+    }).join("");
+    return rows ? `<div class="pb" style="--pc:${pcol(i, 36, 62)};--pg:${pcol(i, 96, 70)}"><div class="pn">${hl(p, t)}</div><div>${rows}</div></div>` : "";
+  }).join("");
+  $("#ac").textContent = n + " daerah ditemukan";
+  $("#apl").innerHTML = '<div class="ah"><span>Provinsi</span><span>Kota/Kabupaten</span><span>Area</span></div>' + (html || '<p class="sub" style="padding:14px 0">Daerah tidak ditemukan. Bisa jadi Akrab belum tersedia di daerah itu, atau penulisan namanya berbeda.</p>');
+}
+function openArea(){ $("#aq").value = ""; $("#apn").hidden = false; fitAP(); drawArea(); $("#apl").scrollTop = 0; }
+function closeArea(){ $("#apn").hidden = true; }
+$("#aq").oninput = drawArea; $("#apx").onclick = closeArea;
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeArea(); });
+$("#abtn").onclick = openArea;
 function closeSheet(){ $("#ov").classList.remove("on"); $("#sh").classList.remove("on"); }
 $("#ov").onclick = closeSheet; $("#sx").onclick = closeSheet;
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
