@@ -22,7 +22,7 @@ async function manual() {
   const u = process.env.SUPABASE_URL, k = process.env.SUPABASE_ANON_KEY;
   if (!u || !k) return [];
   try {
-    const r = await fetch(u.replace(/\/$/, '') + '/rest/v1/produk_manual?select=id,nama,harga,ket,ready,urutan&order=urutan.asc,nama.asc', { headers: k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: 'Bearer ' + k } });
+    const r = await fetch(u.replace(/\/$/, '') + '/rest/v1/produk_manual?select=id,nama,harga,ket,ready,urutan,area&order=urutan.asc,nama.asc', { headers: k.startsWith('sb_') ? { apikey: k } : { apikey: k, Authorization: 'Bearer ' + k } });
     if (!r.ok) return [];
     const a = await r.json();
     return Array.isArray(a) ? a.map(x => ({
@@ -31,6 +31,7 @@ async function manual() {
       harga: x.harga == null ? null : Math.max(0, parseInt(x.harga, 10) || 0),
       ket: x.ket ? String(x.ket).slice(0, 200) : '',
       ready: x.ready === true,
+      a: Array.isArray(x.area) ? x.area.slice(0, 4).map(v => String(v).slice(0, 40)) : [],
     })).filter(x => x.nama) : [];
   } catch (e) { return []; }
 }

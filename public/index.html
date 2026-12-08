@@ -38,7 +38,10 @@ body.hasbar .wrap{padding-bottom:350px}
 .search input{width:100%;padding:12px 40px 12px 18px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit}
 .search input::placeholder{color:var(--mute)}
 .search button{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--mute);font-size:20px;padding:4px 10px}
-.sech{margin:22px 4px 10px;font-size:16px;font-weight:700;color:var(--navy)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px;padding:4px;background:#fff;border:2px solid var(--line);border-radius:12px}
+.seg button{border:0;background:transparent;padding:10px 8px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--blue);color:#fff}
+.grid[hidden],.empty[hidden]{display:none}
 .kt{margin-top:2px;font-size:11px;font-weight:500;color:var(--mute);line-height:1.3}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -147,16 +150,12 @@ mark{background:#fff2a8;color:inherit;border-radius:3px}
     <div class="stat"><b id="sReady">-</b><span>Paket ready</span></div>
     <div class="stat"><b id="sSlot">-</b><span>Total slot web</span></div>
   </div>
-  <div class="search">
-    <input id="q" type="search" placeholder="Cari paket" aria-label="Cari paket">
-    <button id="clr" aria-label="Hapus pencarian">×</button>
-  </div>
   <button class="abtn" id="abtn" type="button"><span aria-hidden="true">📍</span>Cek Area <small>Cari provinsi atau kota</small><span aria-hidden="true">›</span></button>
-  <h2 class="sech" id="hWeb">Stok Web</h2>
+  <div class="seg" id="seg" role="tablist"><button type="button" role="tab" data-v="web" class="on" aria-selected="true">Stok Web</button><button type="button" role="tab" data-v="man" aria-selected="false">Stok Manual</button></div>
+  <div class="empty" id="emM" hidden>Stok kosong</div>
   <div class="grid" id="list"></div>
-  <h2 class="sech" id="hMan" hidden>Stok Manual</h2>
-  <div class="grid" id="listM"></div>
-  <div class="empty" id="empty" hidden>Paket tidak ditemukan.</div>
+  <div class="grid" id="listM" hidden></div>
+  <div class="empty" id="empty" hidden>Stok kosong</div>
 </div>
 
 <div class="bar" id="bar"><div class="in">
@@ -184,14 +183,14 @@ mark{background:#fff2a8;color:inherit;border-radius:3px}
 const WA_NUMBER = "6281805418237"; // nomor WA admin, awali 62
 const POPULER = ["XLA39"];          // kode paket yang diberi label "Paling Dicari!"
 /* ======================== */
-let DATA = [], WEB = [], MAN = [], term = "", lines = [], uid = 0, open = false, waText = "";
+let DATA = [], WEB = [], MAN = [], tab = "web", loaded = false, term = "", lines = [], uid = 0, open = false, waText = "";
 const exp = new Set();
 const $ = s => document.querySelector(s);
 const fmt = n => "Rp " + n.toLocaleString("id-ID");
-const rp = n => n ? fmt(n) : "Hubungi admin";
+const rp = n => n ? fmt(n) : "";
 const count = k => lines.filter(l => l.kode === k).length;
 const info = k => DATA.find(d => d.kode === k);
-const toM = x => ({kode: x.kode, nama: x.nama, harga: x.harga, ket: x.ket, ready: x.ready, a: [], srv: "manual", slot: 0});
+const toM = x => ({kode: x.kode, nama: x.nama, harga: x.harga, ket: x.ket, ready: x.ready, a: x.a || [], srv: "manual", slot: 0});
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CHEVR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHEV = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -221,7 +220,7 @@ function makeCard(d){
 }
 function openSheet(d){
   const ok = rdy(d);
-  $("#shBody").innerHTML = `<h2 id="shT">${esc(d.nama)}</h2><div class="sub">${isM(d) ? "Stok Manual" : esc(d.kode)} · ${stokTxt(d)}</div>
+  $("#shBody").innerHTML = `<h2 id="shT">${esc(d.nama)}</h2><div class="sub">${isM(d) ? "" : esc(d.kode) + " · "}${stokTxt(d)}</div>
     <div class="sp">${rp(d.harga)}</div>
     <div class="areas">${d.a.map((v, i) => `<div><small>AREA ${i + 1}</small><b>${esc(v)}</b></div>`).join("")}</div>
     ${ok ? '<button class="add" id="shAdd">Pesan paket ini</button>' : ""}`;
@@ -347,9 +346,11 @@ function render(){
     el.hidden = !m; if(m) shown++;
     updateCard(d);
   });
-  $("#hWeb").hidden = !DATA.some(d => !isM(d) && !cards.get(d.kode).hidden);
-  $("#hMan").hidden = !DATA.some(d => isM(d) && !cards.get(d.kode).hidden);
-  $("#empty").hidden = shown > 0 || !DATA.length;
+  $("#list").hidden = tab !== "web";
+  $("#listM").hidden = tab !== "man";
+  $("#seg").querySelectorAll("button").forEach(b => { const on = b.dataset.v === tab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("#emM").hidden = !(tab === "man" && loaded && !MAN.length);   // belum ada produk manual sama sekali -> pesan; kalau ada tapi kosong, kartu memudar seperti Stok Web
+  $("#empty").hidden = !(tab === "web" && loaded && !WEB.length);
 }
 function add(d){ if(count(d.kode) >= cap(d)){ toast("Maksimal " + cap(d) + " paket " + d.nama); return; } lines.push({id: ++uid, kode: d.kode, no: ""}); open = true; refresh(); }
 function del(k){ const i = lines.map(l => l.kode).lastIndexOf(k); if(i > -1) lines.splice(i, 1); refresh(); }
@@ -406,13 +407,11 @@ $("#wa").onclick = e => {
   } else window.open(web, "konter_wa"); // satu jendela yang sama, tidak menumpuk
 };
 function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1800); }
-$("#q").oninput = e => { term = e.target.value.trim().toLowerCase(); render(); };
-$("#clr").onclick = () => { $("#q").value = ""; term = ""; render(); };
 
 async function load(manual){
   try{
     const r = await fetch("/api/stok"); if(!r.ok) throw 0;
-    const j = await r.json(); WEB = j.data || []; MAN = (j.manual || []).map(toM); DATA = WEB.concat(MAN);
+    const j = await r.json(); WEB = j.data || []; MAN = (j.manual || []).map(toM); DATA = WEB.concat(MAN); loaded = true;
     $("#upd").textContent = "Diperbarui " + new Date(j.updated).toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit"});
     const seen = {};
     lines = lines.filter(l => { const d = info(l.kode); if(!d || !rdy(d)) return false; seen[l.kode] = (seen[l.kode] || 0) + 1; return seen[l.kode] <= cap(d); });
@@ -420,6 +419,7 @@ async function load(manual){
   }catch(e){ $("#upd").textContent = "Gagal memuat stok, coba Refresh"; }
   refresh();
 }
+$("#seg").onclick = e => { const v = e.target.dataset && e.target.dataset.v; if(v){ tab = v; render(); } };
 $("#refresh").onclick = () => load(true);
 load(); setInterval(load, 60000);
 </script>
